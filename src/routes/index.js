@@ -8,4 +8,8 @@ router.use('/health', require('./health.routes'));
 router.use('/game-info', require('./game-info.routes'));
 router.use('/results', require('./results.routes'));
 
+// Week 11: CRUD modules for the game (sessions and players).
+router.use('/sessions', require('./session.routes'));
+router.use('/players', require('./player.routes'));
+
 module.exports = router;
