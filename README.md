@@ -35,6 +35,16 @@ npm run db:check
 npm run dev
 ```
 
+## Live deployment
+
+Live API: `https://scholars-run-api.onrender.com/api/v1`
+
+- `GET /api/v1/health` — database "up"
+- `GET /api/v1/game-info` — describes this build
+- `GET /api/v1/results` — finished games (needs `X-Hub-Key` header)
+
+First request after a pause may be slow (Render free plan cold start).
+
 ## Environment variables
 
 | Key | Example | Purpose |
