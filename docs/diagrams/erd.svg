@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="720" height="460" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <text x="360" y="26" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="bold" fill="#1f3a5f">QuizSpin — ER Diagram</text>
+
+  <defs>
+    <marker id="crow" markerWidth="10" markerHeight="10" refX="9" refY="5" fill="#1f3a5f">
+      <path d="M0,0 L0,10 L4,5 Z"/>
+    </marker>
+    <marker id="one" markerWidth="8" markerHeight="8" refX="7" refY="4" fill="#1f3a5f">
+      <path d="M7,0 L7,8 L3,4 Z"/>
+    </marker>
+  </defs>
+
+  <!-- users -->
+  <g transform="translate(60, 80)">
+    <rect x="0" y="0" width="150" height="120" rx="6" fill="#e8f0fe" stroke="#1f3a5f" stroke-width="2"/>
+    <text x="75" y="18" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold">users</text>
+    <text x="10" y="38" font-family="sans-serif" font-size="10">PK user_id</text>
+    <text x="10" y="52" font-family="sans-serif" font-size="10">UK school_id</text>
+    <text x="10" y="66" font-family="sans-serif" font-size="10">UK email</text>
+    <text x="10" y="80" font-family="sans-serif" font-size="10">password_hash</text>
+    <text x="10" y="94" font-family="sans-serif" font-size="10">role</text>
+    <text x="10" y="108" font-family="sans-serif" font-size="10">created_at</text>
+  </g>
+
+  <!-- tournaments -->
+  <g transform="translate(280, 80)">
+    <rect x="0" y="0" width="150" height="80" rx="6" fill="#e8f0fe" stroke="#1f3a5f" stroke-width="2"/>
+    <text x="75" y="18" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold">tournaments</text>
+    <text x="10" y="38" font-family="sans-serif" font-size="10">PK tournament_id</text>
+    <text x="10" y="52" font-family="sans-serif" font-size="10">title, description</text>
+  </g>
+
+  <!-- tournament_players -->
+  <g transform="translate(60, 240)">
+    <rect x="0" y="0" width="170" height="110" rx="6" fill="#e8f0fe" stroke="#1f3a5f" stroke-width="2"/>
+    <text x="85" y="18" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold">tournament_players</text>
+    <text x="10" y="38" font-family="sans-serif" font-size="10">PK tournament_player_id</text>
+    <text x="10" y="52" font-family="sans-serif" font-size="10">FK tournament_id</text>
+    <text x="10" y="66" font-family="sans-serif" font-size="10">FK user_id</text>
+    <text x="10" y="80" font-family="sans-serif" font-size="10">nickname, score</text>
+    <text x="10" y="94" font-family="sans-serif" font-size="10">completed</text>
+    <text x="10" y="108" font-family="sans-serif" font-size="10">UNIQUE(tournament_id, user_id)</text>
+  </g>
+
+  <!-- tournament_sessions -->
+  <g transform="translate(300, 240)">
+    <rect x="0" y="0" width="170" height="100" rx="6" fill="#e8f0fe" stroke="#1f3a5f" stroke-width="2"/>
+    <text x="85" y="18" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold">tournament_sessions</text>
+    <text x="10" y="38" font-family="sans-serif" font-size="10">PK session_id</text>
+    <text x="10" y="52" font-family="sans-serif" font-size="10">FK tournament_id</text>
+    <text x="10" y="66" font-family="sans-serif" font-size="10">UK session_code</text>
+    <text x="10" y="80" font-family="sans-serif" font-size="10">status, started_at, ended_at</text>
+  </g>
+
+  <!-- questions -->
+  <g transform="translate(540, 80)">
+    <rect x="0" y="0" width="140" height="100" rx="6" fill="#e8f0fe" stroke="#1f3a5f" stroke-width="2"/>
+    <text x="70" y="18" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold">questions</text>
+    <text x="10" y="38" font-family="sans-serif" font-size="10">PK question_id</text>
+    <text x="10" y="52" font-family="sans-serif" font-size="10">FK tournament_id</text>
+    <text x="10" y="66" font-family="sans-serif" font-size="10">text, choices</text>
+    <text x="10" y="80" font-family="sans-serif" font-size="10">correct_answer</text>
+    <text x="10" y="94" font-family="sans-serif" font-size="10">cover</text>
+  </g>
+
+  <!-- answers -->
+  <g transform="translate(540, 240)">
+    <rect x="0" y="0" width="150" height="110" rx="6" fill="#e8f0fe" stroke="#1f3a5f" stroke-width="2"/>
+    <text x="75" y="18" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold">answers</text>
+    <text x="10" y="38" font-family="sans-serif" font-size="10">PK answer_id</text>
+    <text x="10" y="52" font-family="sans-serif" font-size="10">FK tournament_player_id</text>
+    <text x="10" y="66" font-family="sans-serif" font-size="10">FK question_id</text>
+    <text x="10" y="80" font-family="sans-serif" font-size="10">answer, is_correct</text>
+    <text x="10" y="100" font-family="sans-serif" font-size="10">answered_at</text>
+  </g>
+
+  <!-- relationships -->
+  <line x1="135" y1="140" x2="355" y2="120" stroke="#1f3a5f" stroke-width="2" marker-end="url(#crow)" marker-start="url(#one)"/>
+  <text x="245" y="114" font-family="sans-serif" font-size="10" fill="#1f3a5f">1..*</text>
+
+  <line x1="145" y1="200" x2="145" y2="240" stroke="#1f3a5f" stroke-width="2" marker-end="url(#crow)"/>
+  <line x1="210" y1="200" x2="210" y2="240" stroke="#1f3a5f" stroke-width="2" marker-end="url(#crow)"/>
+  <text x="148" y="192" font-family="sans-serif" font-size="10" fill="#1f3a5f">N</text>
+
+  <line x1="385" y1="180" x2="385" y2="240" stroke="#1f3a5f" stroke-width="2" marker-end="url(#crow)"/>
+  <text x="388" y="192" font-family="sans-serif" font-size="10" fill="#1f3a5f">N</text>
+
+  <line x1="140" y1="350" x2="340" y2="340" stroke="#1f3a5f" stroke-width="2" marker-end="url(#crow)"/>
+  <text x="240" y="334" font-family="sans-serif" font-size="10" fill="#1f3a5f">1..*</text>
+
+  <line x1="415" y1="290" x2="615" y2="290" stroke="#1f3a5f" stroke-width="2" marker-end="url(#crow)"/>
+  <text x="515" y="284" font-family="sans-serif" font-size="10" fill="#1f3a5f">1..*</text>
+</svg>
