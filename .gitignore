@@ -11,3 +11,10 @@ Thumbs.db
 
 # logs
 *.log
+
+# test coverage
+coverage/
+
+# picture uploads (keep only placeholder gitkeeps)
+uploads/*/*
+!uploads/*/.gitkeep

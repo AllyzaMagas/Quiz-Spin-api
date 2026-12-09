@@ -24,8 +24,12 @@ module.exports = {
         allowNull: false,
         unique: true,
       },
+      password_hash: {
+        type: Sequelize.STRING(255),
+        allowNull: false,
+      },
       role: {
-        type: Sequelize.ENUM('player', 'host'),
+        type: Sequelize.ENUM('player', 'admin'),
         allowNull: false,
         defaultValue: 'player',
       },

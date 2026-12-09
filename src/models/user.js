@@ -20,8 +20,12 @@ module.exports = (sequelize, DataTypes) => {
       allowNull: false,
       unique: true,
     },
+    password_hash: {
+      type: DataTypes.STRING(255),
+      allowNull: false,
+    },
     role: {
-      type: DataTypes.ENUM('player', 'host'),
+      type: DataTypes.ENUM('player', 'admin'),
       allowNull: false,
       defaultValue: 'player',
     },
@@ -38,7 +42,20 @@ module.exports = (sequelize, DataTypes) => {
   }, {
     tableName: 'users',
     timestamps: false,
+    defaultScope: {
+      attributes: { exclude: ['password_hash'] },
+    },
+    scopes: {
+      // include the password hash only for login lookups
+      withPassword: {
+        attributes: { include: ['password_hash'] },
+      },
+    },
   });
+
+  User.findForLogin = async function (schoolId) {
+    return User.scope('withPassword').findOne({ where: { school_id: schoolId } });
+  };
 
   return User;
 };
