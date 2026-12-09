@@ -8,6 +8,9 @@ router.use('/health', require('./health.routes'));
 router.use('/game-info', require('./game-info.routes'));
 router.use('/results', require('./results.routes'));
 
+// Week 15 (M5): API documentation (OpenAPI + Swagger UI).
+router.use(require('./docs.routes'));
+
 // Week 13 (M3): gameplay - players answer questions, server scores.
 router.use('/answers', require('./answer.routes'));
 
