@@ -1,15 +1,20 @@
 'use strict';
 
+const bcrypt = require('bcryptjs');
+
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    // 1. Create users (1 host + 4 players)
-    const passwordHash = '$2a$10$dummyhashforseeding'; // dummy hash for seeding
+    // 1. Create users (1 admin + 4 players)
+    const demoPassword = 'DemoPass123!';
+    const hostHash = await bcrypt.hash(demoPassword, 10);
+    const playerHash = await bcrypt.hash(demoPassword, 10);
     const [host] = await queryInterface.bulkInsert('users', [{
       school_id: 'HOST001',
       full_name: 'Allyza G. magas',
       email: 'magasallyza@gmail.com',
-      role: 'host',
+      password_hash: hostHash,
+      role: 'admin',
       created_at: new Date(),
       updated_at: new Date(),
     }], { returning: ['user_id'] });
@@ -20,6 +25,7 @@ module.exports = {
       school_id: '2024001',
       full_name: 'Juan Dela Cruz',
       email: 'juan.dela.cruz@sorsu.edu.ph',
+      password_hash: playerHash,
       role: 'player',
       created_at: new Date(),
       updated_at: new Date(),
@@ -29,6 +35,7 @@ module.exports = {
       school_id: '2024002',
       full_name: 'Maria Santos',
       email: 'maria.santos@sorsu.edu.ph',
+      password_hash: playerHash,
       role: 'player',
       created_at: new Date(),
       updated_at: new Date(),
@@ -38,6 +45,7 @@ module.exports = {
       school_id: '2024003',
       full_name: 'Pedro Reyes',
       email: 'pedro.reyes@sorsu.edu.ph',
+      password_hash: playerHash,
       role: 'player',
       created_at: new Date(),
       updated_at: new Date(),
@@ -47,6 +55,7 @@ module.exports = {
       school_id: '2024004',
       full_name: 'Ana Garcia',
       email: 'ana.garcia@sorsu.edu.ph',
+      password_hash: playerHash,
       role: 'player',
       created_at: new Date(),
       updated_at: new Date(),
