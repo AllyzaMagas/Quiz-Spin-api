@@ -46,10 +46,30 @@ async function deleteSession(req, res, next) {
   }
 }
 
+async function startSession(req, res, next) {
+  try {
+    const session = await sessionService.startSession(req.params.id);
+    res.status(200).json(session);
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function closeSession(req, res, next) {
+  try {
+    const session = await sessionService.closeSession(req.params.id);
+    res.status(200).json(session);
+  } catch (error) {
+    next(error);
+  }
+}
+
 module.exports = {
   createSession,
   listSessions,
   getSession,
   updateSession,
   deleteSession,
+  startSession,
+  closeSession,
 };

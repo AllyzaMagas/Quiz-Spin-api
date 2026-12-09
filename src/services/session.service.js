@@ -12,6 +12,7 @@ class SessionError extends Error {
 
 async function createSession(data) {
   try {
+    if (!data.session_code) data.session_code = generateSessionCode();
     return await sessionRepository.create(data);
   } catch (error) {
     const mapped = mapError(error, 'tournament_sessions', error.fields || {});
@@ -52,4 +53,38 @@ async function deleteSession(id) {
   }
 }
 
-module.exports = { createSession, listSessions, getSession, updateSession, deleteSession, SessionError };
+function generateSessionCode() {
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
+
+async function startSession(id) {
+  const session = await sessionRepository.findById(Number(id));
+  if (!session) {
+    throw new SessionError(404, 'SESSION_NOT_FOUND', 'Game session not found.');
+  }
+  if (session.status !== 'waiting') {
+    throw new SessionError(400, 'SESSION_ALREADY_STARTED', 'This game has already started or ended.');
+  }
+  const code = session.session_code || generateSessionCode();
+  return session.update({
+    session_code: code,
+    status: 'active',
+    started_at: new Date(),
+  });
+}
+
+async function closeSession(id) {
+  const session = await sessionRepository.findById(Number(id));
+  if (!session) {
+    throw new SessionError(404, 'SESSION_NOT_FOUND', 'Game session not found.');
+  }
+  if (session.status === 'completed') {
+    throw new SessionError(400, 'SESSION_ALREADY_CLOSED', 'This game has already ended.');
+  }
+  return session.update({
+    status: 'completed',
+    ended_at: new Date(),
+  });
+}
+
+module.exports = { createSession, listSessions, getSession, updateSession, deleteSession, SessionError, startSession, closeSession };

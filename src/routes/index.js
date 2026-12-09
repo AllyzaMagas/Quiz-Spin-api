@@ -8,6 +8,12 @@ router.use('/health', require('./health.routes'));
 router.use('/game-info', require('./game-info.routes'));
 router.use('/results', require('./results.routes'));
 
+// Week 13 (M3): gameplay - players answer questions, server scores.
+router.use('/answers', require('./answer.routes'));
+
+// Week 13 (M2): question bank (CRUD, pagination, picture upload).
+router.use('/questions', require('./question.routes'));
+
 // Week 12 (M1): accounts, passwords, tokens (auth).
 router.use('/auth', require('./auth.routes'));
 
