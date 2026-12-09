@@ -24,6 +24,26 @@ services:
         fromDatabase:
           name: quiz-spin-db
           property: connectionString
+      - key: DB_HOST
+        fromDatabase:
+          name: quiz-spin-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: quiz-spin-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: quiz-spin-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: quiz-spin-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: quiz-spin-db
+          property: password
     autoDeploy: false
 
 databases:
