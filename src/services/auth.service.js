@@ -6,7 +6,7 @@ const { sign } = require('../utils/token');
 const { AppError } = require('../errors/app-error');
 
 // Minimum password strength: 8+ characters, at least one letter and one digit.
-const WEAK_PASSWORD = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/;
+const WEAK_PASSWORD = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
 
 async function register({ school_id, full_name, email, password, role }) {
   const taken = await User.findOne({ where: { school_id } });

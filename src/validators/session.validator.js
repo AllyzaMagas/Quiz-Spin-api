@@ -7,7 +7,7 @@ const createSessionRules = [
     .notEmpty().withMessage('tournament_id is required')
     .isInt({ min: 1 }).withMessage('tournament_id must be a positive integer'),
   body('session_code')
-    .notEmpty().withMessage('session_code is required')
+    .optional()
     .isLength({ min: 6, max: 6 }).withMessage('session_code must be exactly 6 characters')
     .isAlphanumeric().withMessage('session_code must be alphanumeric'),
   body('status')
