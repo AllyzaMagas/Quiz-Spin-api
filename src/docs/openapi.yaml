@@ -1,0 +1,494 @@
+openapi: 3.0.3
+info:
+  title: QuizSpin API
+  description: Backend API for QuizSpin, a tournament game for the SorSU Bulan Campus library.
+  version: 1.0.0
+  contact:
+    name: Allyza G. magas
+    email: magasallyza@gmail.com
+servers:
+  - url: http://localhost:3001/api/v1
+    description: Local development server
+  - url: https://quiz-spin-api.onrender.com/api/v1
+    description: Live Render service
+
+tags:
+  - name: Hub Contract
+    description: Shared endpoints the Library Game Hub calls.
+  - name: Auth
+    description: Accounts, login and the current user.
+  - name: Sessions
+    description: "Game sessions: create, start, close."
+  - name: Players
+    description: Seats in a game (one seat per account per game).
+  - name: Questions
+    description: "Question bank: CRUD, pagination and picture upload."
+  - name: Answers
+    description: "Gameplay: players answer questions, the server scores."
+
+paths:
+  /health:
+    get:
+      summary: Check that the API is up and can reach the database.
+      tags: [Hub Contract]
+      responses:
+        '200':
+          description: API healthy, database up
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string }
+                  service: { type: string }
+                  version: { type: string }
+                  database: { type: string }
+                  uptime_seconds: { type: integer }
+                  timestamp: { type: string }
+        '503':
+          description: Database down
+
+  /game-info:
+    get:
+      summary: Describe this build (slug, name, team, developer, version, player limits).
+      tags: [Hub Contract]
+      responses:
+        '200':
+          description: Game info object
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  slug: { type: string }
+                  name: { type: string }
+                  team: { type: string }
+                  developer: { type: string }
+                  description: { type: string }
+                  min_players: { type: integer }
+                  max_players: { type: integer }
+                  version: { type: string }
+
+  /results:
+    get:
+      summary: Finished games, every player, and the top 3. Needs the X-Hub-Key header.
+      tags: [Hub Contract]
+      security: [{ HubKey: [] }]
+      parameters:
+        - in: query
+          name: since
+          schema: { type: string, format: date-time }
+          description: Return only games that ended after this moment.
+      responses:
+        '200':
+          description: Results in the Hub Contract format
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  game: { type: string }
+                  developer: { type: string }
+                  generated_at: { type: string, format: date-time }
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        session_code: { type: string }
+                        started_at: { type: string, format: date-time }
+                        ended_at: { type: string, format: date-time }
+                        players:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              school_id: { type: string }
+                              nickname: { type: string }
+                              score: { type: number }
+                              completed: { type: boolean }
+                        podium:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              rank: { type: integer, minimum: 1, maximum: 3 }
+                              school_id: { type: string }
+                              nickname: { type: string }
+                              score: { type: number }
+        '401':
+          description: Missing or invalid X-Hub-Key
+
+  /auth/register:
+    post:
+      summary: Register a new account (always a PLAYER role).
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [school_id, full_name, email, password]
+              properties:
+                school_id: { type: string }
+                full_name: { type: string }
+                email: { type: string }
+                password: { type: string }
+      responses:
+        '201':
+          description: Account created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user_id: { type: integer }
+                  school_id: { type: string }
+                  full_name: { type: string }
+                  email: { type: string }
+                  role: { type: string }
+        '400':
+          description: Weak password or invalid input
+        '409':
+          description: School id or email already taken
+
+  /auth/login:
+    post:
+      summary: Log in with school id and password, returns a JWT.
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [school_id, password]
+              properties:
+                school_id: { type: string }
+                password: { type: string }
+      responses:
+        '200':
+          description: Token issued
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: { type: string }
+                  user:
+                    type: object
+                    properties:
+                      user_id: { type: integer }
+                      school_id: { type: string }
+                      full_name: { type: string }
+                      email: { type: string }
+                      role: { type: string }
+        '401':
+          description: Invalid school id or password
+
+  /auth/me:
+    get:
+      summary: The account of the bearer-token holder.
+      tags: [Auth]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: The current account
+        '401':
+          description: No or invalid token
+
+  /sessions:
+    get:
+      summary: List all game sessions.
+      tags: [Sessions]
+      responses:
+        '200':
+          description: Array of sessions
+    post:
+      summary: Create a game session (host). Session code is auto-generated.
+      tags: [Sessions]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tournament_id]
+              properties:
+                tournament_id: { type: integer }
+                status: { type: string, enum: [waiting, active, completed] }
+      responses:
+        '201': { description: Session created }
+        '401': { description: Not logged in }
+        '403': { description: Not an admin }
+        '409': { description: Duplicate session code }
+
+  /sessions/{id}:
+    get:
+      summary: Get a game session by id.
+      tags: [Sessions]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: The session }
+        '404': { description: Not found }
+    patch:
+      summary: Update a session (host/admin).
+      tags: [Sessions]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Updated session }
+        '404': { description: Not found }
+    delete:
+      summary: Delete a session (host/admin).
+      tags: [Sessions]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '204': { description: Deleted }
+        '404': { description: Not found }
+
+  /sessions/{id}/start:
+    post:
+      summary: Start a game session (sets status active, started_at, code).
+      tags: [Sessions]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Session started }
+        '400': { description: Already started or ended }
+        '401': { description: Not logged in }
+        '403': { description: Not an admin }
+        '404': { description: Not found }
+
+  /sessions/{id}/close:
+    post:
+      summary: Close a finished game session (sets status completed, ended_at).
+      tags: [Sessions]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Session closed }
+        '400': { description: Already closed }
+        '401': { description: Not logged in }
+        '403': { description: Not an admin }
+        '404': { description: Not found }
+
+  /players:
+    get:
+      summary: List all player seats.
+      tags: [Players]
+      responses:
+        '200': { description: Array of players }
+    post:
+      summary: Add a player seat to a game (one seat per account per game).
+      tags: [Players]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tournament_id, user_id, nickname]
+              properties:
+                tournament_id: { type: integer }
+                user_id: { type: integer }
+                nickname: { type: string }
+      responses:
+        '201': { description: Seat created }
+        '409': { description: Duplicate seat }
+
+  /players/tournament/{tournamentId}:
+    get:
+      summary: List seats for a tournament.
+      tags: [Players]
+      parameters:
+        - in: path
+          name: tournamentId
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Array of seats }
+
+  /players/{id}:
+    get:
+      summary: Get a player seat by id.
+      tags: [Players]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: The seat }
+        '404': { description: Not found }
+    patch:
+      summary: Update a player seat (score, completed, nickname).
+      tags: [Players]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Updated seat }
+        '404': { description: Not found }
+    delete:
+      summary: Remove a player seat.
+      tags: [Players]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '204': { description: Deleted }
+        '404': { description: Not found }
+
+  /questions:
+    get:
+      summary: List questions, paginated and sortable.
+      tags: [Questions]
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100 }
+        - in: query
+          name: sort
+          schema: { type: string }
+        - in: query
+          name: order
+          schema: { type: string, enum: [asc, desc] }
+      responses:
+        '200':
+          description: Paginated envelope of questions
+    post:
+      summary: Create a question with an optional cover picture (admin).
+      tags: [Questions]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [tournament_id, text, choices, correct_answer]
+              properties:
+                tournament_id: { type: integer }
+                text: { type: string }
+                choices: { type: string }
+                correct_answer: { type: string }
+                cover: { type: string, format: binary }
+      responses:
+        '201': { description: Question created }
+        '400': { description: Invalid input or bad file }
+        '401': { description: Not logged in }
+        '403': { description: Not an admin }
+
+  /questions/{id}:
+    get:
+      summary: Get a question by id.
+      tags: [Questions]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: The question }
+        '404': { description: Not found }
+    patch:
+      summary: Update a question (admin).
+      tags: [Questions]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Updated question }
+        '404': { description: Not found }
+    delete:
+      summary: Delete a question (admin).
+      tags: [Questions]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '204': { description: Deleted }
+        '404': { description: Not found }
+
+  /answers:
+    post:
+      summary: Submit an answer; the server scores it (client never decides).
+      tags: [Answers]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tournament_player_id, question_id, answer]
+              properties:
+                tournament_player_id: { type: integer }
+                question_id: { type: integer }
+                answer: { type: string }
+      responses:
+        '201': { description: Answer recorded with score }
+        '400': { description: Invalid input }
+        '401': { description: Not logged in }
+        '409': { description: Already answered this question }
+
+  /answers/player/{tournamentPlayerId}:
+    get:
+      summary: List a player's answers in a game.
+      tags: [Answers]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: tournamentPlayerId
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Array of answers }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      format: jwt
+    HubKey:
+      type: apiKey
+      in: header
+      name: X-Hub-Key

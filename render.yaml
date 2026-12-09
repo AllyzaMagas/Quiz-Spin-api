@@ -1,0 +1,33 @@
+# Render Blueprint for QuizSpin API (Week 15, Line N).
+# The two service/database names become part of your public address.
+services:
+  - type: web
+    name: quiz-spin-api
+    env: node
+    region: oregon
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm run start:render
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HUB_API_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: https://quiz-spin-api.onrender.com
+      - key: ADMIN_SCHOOL_ID
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: quiz-spin-db
+          property: connectionString
+    autoDeploy: false
+
+databases:
+  - name: quiz-spin-db
+    region: oregon
+    plan: free
+    databaseName: quiz_spin
