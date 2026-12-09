@@ -31,7 +31,7 @@ Run: `npm test` (rebuilds `quiz_spin_test` database first).
 | Test cases | 36 passed | ≥ 15 |
 | Unit tests (jest.mock) | auth.service, ranking | present |
 | HTTP tests (supertest) | auth, questions, results, docs, CORS | present |
-| Line coverage of src | 64.23% | ≥ 60% |
+| Line coverage of src | 64.79% | ≥ 60% |
 | `npm test` exit code | 0 | passes completely |
 
 Test files:
