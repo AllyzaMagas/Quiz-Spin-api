@@ -2,7 +2,7 @@
 // Values come from .env - nothing secret is written in this file.
 const env = require('./env');
 
-const settings = {
+const base = {
   username: env.db.user,
   password: env.db.password,
   database: env.db.name,
@@ -15,6 +15,10 @@ const settings = {
   seederStorage: 'sequelize',
   pool: { max: 10, min: 0, idle: 10000 },
 };
+
+const settings = process.env.DATABASE_URL
+  ? { ...base, url: process.env.DATABASE_URL, dialect: 'postgres' }
+  : base;
 
 module.exports = {
   development: settings,
