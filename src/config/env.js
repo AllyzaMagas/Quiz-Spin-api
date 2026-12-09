@@ -26,10 +26,13 @@ module.exports = {
   hubApiKey: process.env.HUB_API_KEY,
   jwtSecret: process.env.JWT_SECRET,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '1h',
+  corsOrigins: process.env.CORS_ORIGINS,
   db: {
     host: process.env.DB_HOST,
     port: Number(process.env.DB_PORT),
-    name: process.env.DB_NAME,
+    name: process.env.NODE_ENV === 'test'
+      ? (process.env.DB_NAME || 'quiz_spin') + '_test'
+      : process.env.DB_NAME,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
   },
